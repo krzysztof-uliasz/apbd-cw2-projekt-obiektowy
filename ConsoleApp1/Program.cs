@@ -156,3 +156,14 @@ Console.WriteLine($"Penalties: {allRentals.Sum(r => r.Penalty):0.00} PLN");
 foreach (var rental in rentalService.GetOverdueRentals(reportDate))
     Console.WriteLine($"Overdue: #{rental.Id} {rental.Equipment.Name} -> {rental.Person.FirstName} {rental.Person.LastName}, " +
                       $"due {rental.DueDate:yyyy-MM-dd}");
+
+// Prosty mechanizm filtrowania raportów, np. tylko sprzęt dostępny albo tylko przeterminowane wypożyczenia.
+Console.WriteLine();
+Console.WriteLine("=== Report filter: rented equipment only ===");
+foreach (var item in equipmentService.GetByStatus(EquipmentStatus.Rented))
+    Console.WriteLine($"#{item.Id} {item.GetType().Name} {item.Name} ({item.Manufacturer}) - {item.Status}");
+
+Console.WriteLine();
+Console.WriteLine("=== Report filter: unavailable equipment only ===");
+foreach (var item in equipmentService.GetByStatus(EquipmentStatus.Unavailable))
+    Console.WriteLine($"#{item.Id} {item.GetType().Name} {item.Name} ({item.Manufacturer}) - {item.Status}");
