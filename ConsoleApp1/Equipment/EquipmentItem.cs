@@ -2,7 +2,7 @@
 
 namespace ConsoleApp1.Equipment;
 
-public abstract class Stuff(string name, string manufacturer)
+public abstract class EquipmentItem(string name, string manufacturer)
 {
     private static int _nextId = 1;
     public int Id { get; } = _nextId++;

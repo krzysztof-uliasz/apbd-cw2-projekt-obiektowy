@@ -9,7 +9,7 @@ public class RentalService : IRentalService
 {
     private readonly List<Rental> _rentals = [];
     
-    public void CreateRental(Person person, Stuff equipment, DateTime from, DateTime to, DateTime actualReturn)
+    public void CreateRental(Person person, EquipmentItem equipment, DateTime from, DateTime to, DateTime actualReturn)
     {
         if (equipment.Status != EquipmentStatus.Available)
         {
@@ -22,7 +22,7 @@ public class RentalService : IRentalService
 
         if (activeUserRentals >= person.GetMaxRentals())
         {
-            throw new TooManyRentedItemsException(activeUserRentals);
+            throw new TooManyRentedItemsException(person.Id);
         }
 
         bool rentalsConflict = _rentals.Any(rentals =>

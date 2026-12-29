@@ -6,25 +6,25 @@ namespace ConsoleApp1.EquipmentServices;
 
 public class EquipmentService : IEquipmentService
 {
-    private readonly List<Stuff> _equipment = [];
+    private readonly List<EquipmentItem> _equipment = [];
 
-    public void AddEquipment(Stuff equipment)
+    public void AddEquipment(EquipmentItem equipment)
     {
         _equipment.Add(equipment);
     }
 
-    public Stuff GetEquipmentById(int equipmentId)
+    public EquipmentItem GetEquipmentById(int equipmentId)
     {
         return _equipment.FirstOrDefault(equipment => equipment.Id == equipmentId) 
                ?? throw new EquipmentNotFoundException(equipmentId);
     }
 
-    public List<Stuff> GetAll()
+    public List<EquipmentItem> GetAll()
     {
         return _equipment;
     }
 
-    public List<Stuff> GetAvailable()
+    public List<EquipmentItem> GetAvailable()
     {
         return _equipment.Where(equipment => equipment.Status == EquipmentStatus.Available).ToList();
     }

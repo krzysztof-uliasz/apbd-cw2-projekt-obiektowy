@@ -3,12 +3,12 @@ using ConsoleApp1.Users;
 
 namespace ConsoleApp1;
 
-public class Rental(Stuff equipment, Person person, DateTime from, DateTime to, DateTime actualReturn)
+public class Rental(EquipmentItem equipment, Person person, DateTime from, DateTime to, DateTime actualReturn)
 {
     private static int _nextId = 1;
     
     public int Id { get; set; } = _nextId++;
-    public Stuff Equipment { get; set; } = equipment;
+    public EquipmentItem Equipment { get; set; } = equipment;
     public Person Person { get; set; } = person;
     public DateTime From { get; set; } = from >= to ? throw new ArgumentException("Invalid time range") : from;
     public DateTime To { get; set; } = to;
