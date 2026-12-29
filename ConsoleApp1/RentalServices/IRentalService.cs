@@ -6,7 +6,9 @@ namespace ConsoleApp1.RentalServices;
 
 public interface IRentalService
 {
-    public void CreateRental(Person person, EquipmentItem equipment, DateTime rentedAt, int days);
-    public List<Rental> GetUserRentals(Person person);
-    public List<Rental> GetAll();
+    Rental RentEquipment(Person person, EquipmentItem equipment, DateTime rentedAt, int days);
+    Rental ReturnEquipment(int rentalId, DateTime returnedAt);
+    IReadOnlyList<Rental> GetActiveRentals(Person person);
+    IReadOnlyList<Rental> GetOverdueRentals(DateTime now);
+    IReadOnlyList<Rental> GetAll();
 }

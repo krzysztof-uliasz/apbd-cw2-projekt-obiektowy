@@ -1,4 +1,5 @@
 ﻿using ConsoleApp1.Equipment;
+using ConsoleApp1.Exceptions;
 using ConsoleApp1.Users;
 
 namespace ConsoleApp1.Rentals;
@@ -41,7 +42,7 @@ public class Rental
     public void MarkReturned(DateTime returnedAt, decimal penalty)
     {
         if (IsReturned)
-            throw new InvalidOperationException($"Rental {Id} has already been returned.");
+            throw new InvalidStateException($"Rental {Id} has already been returned.");
         if (returnedAt < RentedAt)
             throw new ArgumentException("Return date cannot be before the rental date.", nameof(returnedAt));
         if (penalty < 0)

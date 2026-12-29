@@ -1,5 +1,4 @@
-﻿using ConsoleApp1.Enums;
-using ConsoleApp1.Equipment;
+﻿using ConsoleApp1.Equipment;
 using ConsoleApp1.Exceptions;
 using ConsoleApp1.Policies;
 using ConsoleApp1.Rentals;
@@ -7,43 +6,41 @@ using ConsoleApp1.Users;
 
 namespace ConsoleApp1.RentalServices;
 
-public class RentalService(IRentalPolicy policy) : IRentalService{
+public class RentalService(IRentalPolicy policy) : IRentalService
+{
     private readonly List<Rental> _rentals = [];
-    
-    public void CreateRental(Person person, EquipmentItem equipment, DateTime rentedAt, int days)
+
+    public Rental RentEquipment(Person person, EquipmentItem equipment, DateTime rentedAt, int days)
     {
-        if (equipment.Status != EquipmentStatus.Available)
-        {
+        if (!equipment.IsAvailable)
             throw new EquipmentNotAvailableException(equipment.Id);
-        }
 
-        int activeUserRentals = _rentals.Count(rental => 
-            rental.Person == person);
+        int limit = policy.GetMaxActiveRentals(person);
+        if (GetActiveRentals(person).Count >= limit)
+            throw new TooManyRentedItemsException(person.Id, limit);
 
-        if (activeUserRentals >= policy.GetMaxActiveRentals(person))
-        {
-            throw new TooManyRentedItemsException(person.Id);
-        }
-
-        bool rentalsConflict = _rentals.Any(rentals =>
-            rentals.Equipment == equipment);
-
-        if (rentalsConflict)
-        {
-            throw new RentalConflictException(equipment.Id, rentedAt, days);
-        }
-        
-        var newRental = new Rental(person, equipment, rentedAt, days);
-        _rentals.Add(newRental);
+        var rental = new Rental(person, equipment, rentedAt, days);
+        equipment.MarkRented();
+        _rentals.Add(rental);
+        return rental;
     }
 
-    public List<Rental> GetUserRentals(Person person)
+    public Rental ReturnEquipment(int rentalId, DateTime returnedAt)
     {
-        return _rentals.Where(rentals => rentals.Person == person && rentals.IsActive).ToList();
+        var rental = _rentals.FirstOrDefault(r => r.Id == rentalId)
+                     ?? throw new RentalNotFoundException(rentalId);
+
+        decimal penalty = policy.CalculatePenalty(rental, returnedAt);
+        rental.MarkReturned(returnedAt, penalty);
+        rental.Equipment.MarkReturned();
+        return rental;
     }
 
-    public List<Rental> GetAll()
-    {
-        return _rentals;
-    }
+    public IReadOnlyList<Rental> GetActiveRentals(Person person) =>
+        _rentals.Where(r => r.Person == person && r.IsActive).ToList();
+
+    public IReadOnlyList<Rental> GetOverdueRentals(DateTime now) =>
+        _rentals.Where(r => r.IsOverdue(now)).ToList();
+
+    public IReadOnlyList<Rental> GetAll() => _rentals.AsReadOnly();
 }

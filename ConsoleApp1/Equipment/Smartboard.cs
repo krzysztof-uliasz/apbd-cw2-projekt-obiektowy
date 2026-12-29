@@ -2,6 +2,6 @@
 
 public class Smartboard(string name, string manufacturer, bool hasElectronicSharpie, bool hasMediaPlayback) : EquipmentItem(name, manufacturer)
 {
-    public bool HasElectronicSharpie { get; set; } = hasElectronicSharpie;
-    public bool HasMediaPlayback { get; set; } = hasMediaPlayback;
+    public bool HasElectronicSharpie { get; } = hasElectronicSharpie;
+    public bool HasMediaPlayback { get; } = hasMediaPlayback;
 }

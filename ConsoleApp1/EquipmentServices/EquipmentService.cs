@@ -1,5 +1,4 @@
-﻿using ConsoleApp1.Enums;
-using ConsoleApp1.Equipment;
+﻿using ConsoleApp1.Equipment;
 using ConsoleApp1.Exceptions;
 
 namespace ConsoleApp1.EquipmentServices;
@@ -12,30 +11,18 @@ public class EquipmentService : IEquipmentService
     {
         _equipment.Add(equipment);
     }
-
+    
     public EquipmentItem GetEquipmentById(int equipmentId)
     {
         return _equipment.FirstOrDefault(equipment => equipment.Id == equipmentId) 
                ?? throw new EquipmentNotFoundException(equipmentId);
     }
+    public IReadOnlyList<EquipmentItem> GetAll() => _equipment.AsReadOnly();
 
-    public List<EquipmentItem> GetAll()
-    {
-        return _equipment;
-    }
+    public IReadOnlyList<EquipmentItem> GetAvailable() =>
+        _equipment.Where(e => e.IsAvailable).ToList();
 
-    public List<EquipmentItem> GetAvailable()
-    {
-        return _equipment.Where(equipment => equipment.Status == EquipmentStatus.Available).ToList();
-    }
+    public void MarkAvailable(int equipmentId) => GetEquipmentById(equipmentId).MarkAvailable();
 
-    public void SetAvailable(int equipmentId)
-    {
-        GetEquipmentById(equipmentId).Status = EquipmentStatus.Available;
-    }
-
-    public void SetUnavailable(int equipmentId)
-    {
-        GetEquipmentById(equipmentId).Status = EquipmentStatus.Unavailable;
-    }
+    public void MarkUnavailable(int equipmentId) => GetEquipmentById(equipmentId).MarkUnavailable();
 }
