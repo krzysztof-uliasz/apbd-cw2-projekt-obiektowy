@@ -1,15 +1,16 @@
 ﻿using ConsoleApp1.Enums;
 using ConsoleApp1.Equipment;
 using ConsoleApp1.Exceptions;
+using ConsoleApp1.Policies;
+using ConsoleApp1.Rentals;
 using ConsoleApp1.Users;
 
 namespace ConsoleApp1.RentalServices;
 
-public class RentalService : IRentalService
-{
+public class RentalService(IRentalPolicy policy) : IRentalService{
     private readonly List<Rental> _rentals = [];
     
-    public void CreateRental(Person person, EquipmentItem equipment, DateTime from, DateTime to, DateTime actualReturn)
+    public void CreateRental(Person person, EquipmentItem equipment, DateTime rentedAt, int days)
     {
         if (equipment.Status != EquipmentStatus.Available)
         {
@@ -17,43 +18,28 @@ public class RentalService : IRentalService
         }
 
         int activeUserRentals = _rentals.Count(rental => 
-            !rental.IsCancelled 
-            && rental.Person == person);
+            rental.Person == person);
 
-        if (activeUserRentals >= person.GetMaxRentals())
+        if (activeUserRentals >= policy.GetMaxActiveRentals(person))
         {
             throw new TooManyRentedItemsException(person.Id);
         }
 
         bool rentalsConflict = _rentals.Any(rentals =>
-            !rentals.IsCancelled
-            && rentals.Equipment == equipment
-            && rentals.Overlaps(from, to));
+            rentals.Equipment == equipment);
 
         if (rentalsConflict)
         {
-            throw new RentalConflictException(equipment.Id, from, to);
+            throw new RentalConflictException(equipment.Id, rentedAt, days);
         }
         
-        var newRental = new Rental(equipment, person, from, to, actualReturn);
+        var newRental = new Rental(person, equipment, rentedAt, days);
         _rentals.Add(newRental);
-    }
-
-    public void CancelRental(int rentalsId)
-    {
-        var rentals = _rentals.FirstOrDefault(rentals => rentals.Id == rentalsId);
-        
-        if (rentals is null)
-        {
-            throw new RentalNotFoundException(rentalsId);
-        }
-        
-        rentals.Cancel();
     }
 
     public List<Rental> GetUserRentals(Person person)
     {
-        return _rentals.Where(rentals => rentals.Person == person && !rentals.IsCancelled).ToList();
+        return _rentals.Where(rentals => rentals.Person == person && rentals.IsActive).ToList();
     }
 
     public List<Rental> GetAll()
