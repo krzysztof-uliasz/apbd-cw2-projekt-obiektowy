@@ -1,6 +1,10 @@
-﻿namespace ConsoleApp1.Users;
+﻿using ConsoleApp1.Enums;
 
-public class Student(string firstName, string lastName) : Person(firstName, lastName)
+namespace ConsoleApp1.Users;
+
+public class Student(string firstName, string lastName, string indexNumber)
+    : Person(firstName, lastName)
 {
-    public override int GetMaxRentals() => 2;
+    public string IndexNumber { get; } = indexNumber;
+    public override UserType Type => UserType.Student;
 }
